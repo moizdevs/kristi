@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  --color-cream: #f8f6f2;
+  --color-ink: #242321;
+  --color-muted: #77736d;
+  --color-gold: #a68b64;
+  --color-line: #eae6df;
+  /* Status colors for the admin area; muted so they sit with the palette. */
+  --color-success: #4f7a5a;
+  --color-danger: #a4514b;
+
+  /* Weighted ease that decelerates into place. */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 500ms var(--ease-luxe) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  --animate-shimmer: shimmer 1.6s var(--ease-luxe) infinite;
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* The serif comes from next/font (see app/layout.js). */
+@theme inline {
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+/* Apply a hover style only on devices that can actually hover. */
+@custom-variant can-hover (@media (hover: hover));
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Text styles. Serif for display headings, Montserrat for everything
+   else. Every size resolves to Tailwind's default type scale.
+   ------------------------------------------------------------------ */
+@layer components {
+  .heading-1 {
+    @apply font-serif text-5xl font-semibold text-balance md:text-6xl;
+  }
+  .heading-2 {
+    @apply font-serif text-4xl font-semibold text-balance md:text-5xl;
+  }
+  .heading-3 {
+    @apply font-serif text-3xl font-semibold text-balance md:text-4xl;
+  }
+  .heading-4 {
+    @apply font-serif text-2xl font-semibold text-balance md:text-3xl;
+  }
+  .heading-5 {
+    @apply font-serif text-2xl font-semibold text-balance;
+  }
+  .heading-6 {
+    @apply font-serif text-xl font-semibold text-balance;
+  }
+
+  .title-3 {
+    @apply text-base font-medium;
+  }
+  .title-4 {
+    @apply text-sm font-medium;
+  }
+
+  .body-3 {
+    @apply text-base font-normal text-pretty;
+  }
+  .body-6 {
+    @apply text-sm font-normal text-pretty;
+  }
+
+  .button-md {
+    @apply text-base font-semibold;
+  }
+  .button-sm {
+    @apply text-sm font-semibold;
+  }
+
+  .caption-2 {
+    @apply text-sm font-normal;
+  }
+  .caption-4 {
+    @apply text-xs font-medium;
+  }
+
+  .eyebrow {
+    @apply text-xs font-medium tracking-widest text-muted uppercase;
+  }
+
+  /* Form controls shared by contact, checkout, shop filters and reviews. */
+  .field-label {
+    @apply text-sm font-medium text-ink;
+  }
+  .field {
+    @apply w-full rounded-sm border border-line bg-white px-4 py-3 text-base text-ink transition-colors duration-300 ease-luxe placeholder:text-muted focus:border-gold;
+  }
+
+  /* Shared horizontal gutter and max width for page sections. */
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 md:px-8;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Existing global rules, restyled to the palette
+   ------------------------------------------------------------------ */
+body * input {
+  outline: none;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--color-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-ink);
+}
+
+/* product page */
+@layer components {
+  .title-1 {
+    @apply text-xl font-medium;
+  }
+  .title-2 {
+    @apply text-lg font-medium;
+  }
+  .body-5 {
+    @apply text-sm font-medium text-pretty;
+  }
+}
+
+.product-gallery {
+  --swiper-navigation-color: var(--color-ink);
+  --swiper-navigation-size: 24px;
+}
+
+.product-thumbs .swiper-slide {
+  opacity: 0.6;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-thumbs .swiper-slide:hover,
+.product-thumbs .swiper-slide-thumb-active {
+  opacity: 1;
+}
+
+/* checkout and content pages */
+@layer components {
+
+  .caption-3 {
+    @apply text-xs font-semibold;
+  }
+  .caption-5 {
+    @apply text-xs font-normal;
+  }
+}
+
+/* admin collections and login */
+/* Native search inputs add their own clear button; the shared field style already provides one. */
+input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}
