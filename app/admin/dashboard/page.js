@@ -28,7 +28,7 @@ const Page = () => {
   const Screen = SCREENS[activeTab] ?? Dashboard;
 
   return (
-    <div className="flex h-screen bg-cream">
+    <div className="relative flex h-dvh overflow-hidden bg-cream">
       <AdminSidebar
         activeTab={activeTab}
         onSelect={setActiveTab}
