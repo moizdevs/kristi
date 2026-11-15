@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 import { Rating } from "@/Models/Rating";
 import connectToDatabase from "@/lib/dbConnect";
@@ -43,13 +44,29 @@ export async function PUT(request) {
   }
 }
 
-export async function GET() {
-  await connectToDatabase();
+export async function GET(request) {
+  const productId = new URL(request.url).searchParams.get("id");
 
   try {
+    await connectToDatabase();
+
+    // Product page: only the approved reviews for that one product. Before this
+    // the route returned every review in the store and the browser filtered.
+    if (productId) {
+      if (!mongoose.isValidObjectId(productId)) {
+        return NextResponse.json({ ratings: [] }, { status: 200 });
+      }
+      const ratings = await Rating.find({ item: productId, isApproved: true })
+        .sort({ createdAt: -1 })
+        .lean();
+      return NextResponse.json({ ratings }, { status: 200 });
+    }
+
+    // Admin: every review, with just enough of the product to label it.
     const ratings = await Rating.find({})
-      .populate("item") // 👈 THIS LINE
-      .sort({ createdAt: -1 });
+      .populate({ path: "item", select: { title: 1, images: { $slice: 1 }, price: 1, description: 1 } })
+      .sort({ createdAt: -1 })
+      .lean();
 
     return NextResponse.json({ ratings }, { status: 200 });
   } catch (error) {

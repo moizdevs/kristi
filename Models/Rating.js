@@ -42,6 +42,8 @@ const ratingSchema = new mongoose.Schema({
 
 // Use email + item for uniqueness instead of user + item
 ratingSchema.index({ email: 1, item: 1 }, { unique: true });
+// Product page reviews: approved ones for one product, newest first.
+ratingSchema.index({ item: 1, isApproved: 1, createdAt: -1 });
 
 export const Rating =
   mongoose.models.Rating || mongoose.model("Rating", ratingSchema);

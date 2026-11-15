@@ -7,6 +7,9 @@ import TestimonialSection from "@/components/TestimonialsSection";
 import SeasonBanner from "@/components/SeasonBanner";
 import ShoppingBenefits from "@/components/ShoppingBenefits";
 
+// Regenerate the static homepage at most every five minutes.
+export const revalidate = 300;
+
 export default function Home() {
   return (
     <>

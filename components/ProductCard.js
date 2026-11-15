@@ -7,6 +7,7 @@ import { ShoppingCart02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { addItem } from "@/redux/cart/cartSlice";
 import Button from "@/components/ui/Button";
+import { optimizedImageUrl } from "@/lib/imageUrl";
 
 const formatPrice = (value) => `Rs. ${Number(value).toLocaleString("en-US")}`;
 
@@ -47,9 +48,12 @@ const ProductCard = ({ product }) => {
         <Link href={href} className="block aspect-3/4" aria-label={product.title} tabIndex={-1}>
           {image && (
             <img
-              src={image}
+              src={optimizedImageUrl(image, 640)}
+              srcSet={`${optimizedImageUrl(image, 480)} 480w, ${optimizedImageUrl(image, 800)} 800w`}
+              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
               alt={product.title}
               loading="lazy"
+              decoding="async"
               className="size-full object-cover object-top transition-transform duration-500 ease-luxe group-hover:scale-105"
             />
           )}

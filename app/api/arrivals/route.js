@@ -1,26 +1,20 @@
-import { Product } from "@/Models/Product";
-import connectToDatabase from "@/lib/dbConnect";
 import { NextResponse } from "next/server";
+import { getNewArrivals } from "@/lib/getNewArrivals";
 
-export async function GET(request) {
-  await connectToDatabase();
-
-  try {    
-    const products = await Product.find({"createdAt": { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) }});
+// The arrivals page now reads the same cached list directly. This endpoint is
+// kept for anything else that still calls it.
+export async function GET() {
+  try {
+    const products = await getNewArrivals();
     return NextResponse.json(
-      {
-        message: "Products fetched successfully",
-        products,
-      },
-      { status: 200 }
+      { message: "Products fetched successfully", products },
+      { status: 200 },
     );
   } catch (error) {
     console.error("Error fetching products:", error);
     return NextResponse.json(
-      {
-        message: "Server error while fetching products",
-      },
-      { status: 500 }
+      { message: "Server error while fetching products" },
+      { status: 500 },
     );
   }
 }

@@ -7,6 +7,9 @@ import LatestProducts from "@/components/LatestProducts";
 import ProductTabs from "@/components/Tabs";
 import Rating from "@/components/Rating";
 
+// Re-render at most every five minutes; admin changes purge it sooner.
+export const revalidate = 300;
+
 const crumbLink = "transition-colors duration-300 ease-luxe hover:text-gold";
 
 export default async function Page({ params }) {
@@ -50,7 +53,7 @@ export default async function Page({ params }) {
         <Rating item={JSON.stringify(product)} />
       </div>
 
-      <LatestProducts />
+      <LatestProducts excludeId={slug} />
     </div>
   );
 }

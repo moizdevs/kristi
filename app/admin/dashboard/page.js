@@ -28,6 +28,8 @@ const Page = () => {
   const Screen = SCREENS[activeTab] ?? Dashboard;
 
   return (
+    // `relative overflow-hidden` makes the shell the containing block for absolutely
+    // positioned children (such as sr-only labels), so they cannot stretch the page.
     <div className="relative flex h-dvh overflow-hidden bg-cream">
       <AdminSidebar
         activeTab={activeTab}

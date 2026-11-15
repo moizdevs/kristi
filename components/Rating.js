@@ -47,12 +47,8 @@ const Rating = ({ item }) => {
     try {
       const x = await fetch(`/api/rating?id=${product._id}`);
       const res = await x.json();
-      // res.ratings comes from your GET handler NextResponse.json({ ratings })
-      const productReviews = (res.ratings || []).filter(
-        (r) => r.item?._id === product._id && r.isApproved === true,
-      );
-
-      setReviews(productReviews);
+      // The API already returns only this product's approved reviews.
+      setReviews(res.ratings || []);
     } catch (error) {
       console.error("Error fetching reviews:", error);
     } finally {

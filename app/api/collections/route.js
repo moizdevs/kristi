@@ -4,12 +4,16 @@ import { Collection } from "@/Models/Collection";
 import { Product } from "@/Models/Product"; // Added import for Product model
 import connectToDatabase from "@/lib/dbConnect";
 import { NextResponse } from "next/server";
+import { purgeHomepageCache } from "@/lib/purgeHomepageCache";
 import { v2 as cloudinary } from 'cloudinary';
 
 export async function GET() {
-  await connectToDatabase();
   try {
-    const collections = await Collection.find({}).populate('products');
+    await connectToDatabase();
+    // The admin pages read a name, price and thumbnail from each product.
+    const collections = await Collection.find({})
+      .populate({ path: 'products', select: { title: 1, price: 1, images: { $slice: 1 } } })
+      .lean();
     
      
     return NextResponse.json({ collections }, { status: 200 });
@@ -74,6 +78,7 @@ export async function POST(request) {
       );
     }
 
+    purgeHomepageCache();
     return NextResponse.json({ collection: newCollection }, { status: 201 });
   } catch (error) {
     console.log("Create collection error:", error);
@@ -134,6 +139,7 @@ export async function PUT(request) {
       await Product.updateMany({ _id: { $in: productsToRemove } }, { collection: null });
     }
 
+    purgeHomepageCache();
     return NextResponse.json({ collection }, { status: 200 });
   } catch (error) {
     console.error("Update error:", error);

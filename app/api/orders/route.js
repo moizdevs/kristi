@@ -3,10 +3,14 @@ import { Order } from "@/Models/Order";
 import { Product } from "@/Models/Product";
 
 export async function GET() {
-  await connectToDatabase();
-
   try {
-    const orders = await Order.find().populate('products.productId').sort({ createdAt: -1 });
+    await connectToDatabase();
+
+    // The admin screens read only a title and thumbnail from each ordered product.
+    const orders = await Order.find()
+      .populate({ path: 'products.productId', select: { title: 1, images: { $slice: 1 } } })
+      .sort({ createdAt: -1 })
+      .lean();
     return new Response(JSON.stringify({ orders }), { status: 200 });
   } catch (error) {
     console.error('Error fetching orders:', error);

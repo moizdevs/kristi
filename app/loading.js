@@ -5,9 +5,9 @@ const loading = () => {
   return (
     <div className='flex justify-center items-center h-screen'>
       <Oval
-        height={60}
-        width={60}
-        color="#242321"
+        height={80}
+        width={80}
+        color="#000"
         wrapperStyle={{}}
         wrapperClass=""
         visible={true}

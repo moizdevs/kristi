@@ -1,36 +1,26 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatusMessage from "@/components/ui/StatusMessage";
-import ProductCard, { ProductCardSkeleton } from "@/components/ProductCard";
+import ProductCard from "@/components/ProductCard";
+import { getTrendingProducts } from "@/lib/getTrendingProducts";
 
-const PRODUCT_LIMIT = 8;
 const gridClass = "grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:gap-x-6";
 
-const TrendingProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | success | empty | error
+/**
+ * Server component. The products are read on the server and arrive inside the
+ * page HTML, so there is no client side fetch and no skeleton to wait behind.
+ * ProductCard stays a client component because it owns the add to cart button.
+ */
+const TrendingProducts = async () => {
+  let products = [];
+  let failed = false;
 
-  const fetchProducts = async () => {
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/products");
-      if (!res.ok) throw new Error(`Failed with status ${res.status}`);
-      const data = await res.json();
-      const list = Array.isArray(data?.products) ? data.products : [];
-      setProducts(list.slice(0, PRODUCT_LIMIT));
-      setStatus(list.length > 0 ? "success" : "empty");
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
-    }
-  };
-
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+  try {
+    products = await getTrendingProducts();
+  } catch (err) {
+    console.error("Failed to load trending products:", err);
+    failed = true;
+  }
 
   return (
     <Section tone="white" aria-labelledby="trending-heading">
@@ -41,25 +31,18 @@ const TrendingProducts = () => {
         action={{ label: "View all products", href: "/shop" }}
       />
 
-      {status === "loading" && (
-        <div className={gridClass} aria-busy="true">
-          {Array.from({ length: PRODUCT_LIMIT }).map((_, i) => (
-            <ProductCardSkeleton key={i} />
-          ))}
-        </div>
-      )}
-
-      {status === "error" && (
+      {failed && (
         <StatusMessage
           kind="error"
-          message="Products could not be loaded. Check your connection and try again."
-          onRetry={fetchProducts}
+          message="Products could not be loaded right now. Please refresh the page in a moment."
         />
       )}
 
-      {status === "empty" && <StatusMessage message="New pieces are on their way. Check back soon." />}
+      {!failed && products.length === 0 && (
+        <StatusMessage message="New pieces are on their way. Check back soon." />
+      )}
 
-      {status === "success" && (
+      {products.length > 0 && (
         <div className={gridClass}>
           {products.map((product) => (
             <ProductCard key={product._id} product={product} />

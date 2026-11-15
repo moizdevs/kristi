@@ -1,47 +1,25 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import StatusMessage from "@/components/ui/StatusMessage";
 import CollectionCard from "@/components/CollectionCard";
+import { getCollections } from "@/lib/getCollections";
 
 const gridClass = "grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6";
 
-const CollectionSkeleton = () => (
-  <div className="aspect-3/4 animate-shimmer rounded-sm bg-line" />
-);
+/**
+ * Server component. Collections are read on the server and arrive inside the
+ * page HTML, so visitors never wait on a client side fetch or a skeleton.
+ */
+const Collections = async () => {
+  let collections = [];
+  let failed = false;
 
-const Collections = () => {
-  const [collections, setCollections] = useState([]);
-  const [status, setStatus] = useState("loading"); // loading | success | empty | error
-
-  const fetchCollections = async () => {
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/collections");
-      if (!res.ok) throw new Error(`Failed with status ${res.status}`);
-      const data = await res.json();
-
-      const parsed = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.collections)
-        ? data.collections
-        : Array.isArray(data?.data)
-        ? data.data
-        : [];
-
-      setCollections(parsed);
-      setStatus(parsed.length > 0 ? "success" : "empty");
-    } catch (err) {
-      console.error(err);
-      setStatus("error");
-    }
-  };
-
-  useEffect(() => {
-    fetchCollections();
-  }, []);
+  try {
+    collections = await getCollections();
+  } catch (err) {
+    console.error("Failed to load collections:", err);
+    failed = true;
+  }
 
   return (
     <Section aria-labelledby="collections-heading">
@@ -51,25 +29,18 @@ const Collections = () => {
         title="Shop by collection"
       />
 
-      {status === "loading" && (
-        <div className={gridClass} aria-busy="true">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <CollectionSkeleton key={i} />
-          ))}
-        </div>
-      )}
-
-      {status === "error" && (
+      {failed && (
         <StatusMessage
           kind="error"
-          message="Collections could not be loaded. Check your connection and try again."
-          onRetry={fetchCollections}
+          message="Collections could not be loaded right now. Please refresh the page in a moment."
         />
       )}
 
-      {status === "empty" && <StatusMessage message="No collections available yet." />}
+      {!failed && collections.length === 0 && (
+        <StatusMessage message="No collections available yet." />
+      )}
 
-      {status === "success" && (
+      {collections.length > 0 && (
         <div className={gridClass}>
           {collections.map((collection) => (
             <CollectionCard key={collection._id} collection={collection} />

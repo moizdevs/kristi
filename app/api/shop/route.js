@@ -1,32 +1,45 @@
 import { Product } from "@/Models/Product";
 import connectToDatabase from "@/lib/dbConnect";
 import { NextResponse } from "next/server";
-import { Collection } from "@/Models/Collection";
+import "@/Models/Collection"; // registers the model that populate("collection") needs
+import { productCardFields } from "@/lib/productCardFields";
+
+const PAGE_SIZE = 6;
+
+// The shop page also filters by vendor and type, so those ride along.
+const shopFields = { ...productCardFields, vendor: 1, productType: 1 };
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const page = searchParams.get("page");
-  console.log(page)
-  await connectToDatabase();
-  const skip = (page -1) * 6;
+  const page = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
+  const skip = (page - 1) * PAGE_SIZE;
+
   try {
-    const totalProducts = await Product.find({}).countDocuments(); // Fetch all products
-    const products = await Product.find({}).populate("collection").skip(skip).limit(6); // Fetch products for the current page
-   
+    await connectToDatabase();
+
+    // The count and the page do not depend on each other, so run them together.
+    const [totalProducts, products] = await Promise.all([
+      Product.countDocuments({}),
+      Product.find({})
+        .select(shopFields)
+        .populate("collection", "name")
+        .skip(skip)
+        .limit(PAGE_SIZE)
+        .lean(),
+    ]);
+
     return NextResponse.json(
+      { message: "Products fetched successfully", products, totalProducts },
       {
-        message: "Products fetched successfully",
-        products,
-        totalProducts,
+        status: 200,
+        // Let the CDN reuse a page for a minute and refresh it in the background.
+        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
       },
-      { status: 200 },
     );
   } catch (error) {
     console.error("Error fetching products:", error);
     return NextResponse.json(
-      {
-        message: "Server error while fetching products",
-      },
+      { message: "Server error while fetching products" },
       { status: 500 },
     );
   }

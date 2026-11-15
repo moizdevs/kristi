@@ -4,6 +4,7 @@ import connectToDatabase from "@/lib/dbConnect";
 import { Product } from "@/Models/Product";
 import { Collection } from "@/Models/Collection";
 import { NextResponse } from "next/server";
+import { purgeHomepageCache } from "@/lib/purgeHomepageCache";
 import { v2 as cloudinary } from 'cloudinary';
 
 cloudinary.config({
@@ -12,11 +13,29 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const SEARCH_RESULT_LIMIT = 8;
+
 export async function GET(request) {
-  await connectToDatabase();
+  const query = new URL(request.url).searchParams.get("q")?.trim();
 
   try {
-    const products = await Product.find({}).populate("collection"); // Fetch all products
+    await connectToDatabase();
+
+    // Search: let the database match on title and return a few small results,
+    // instead of sending the whole catalogue for the browser to filter.
+    if (query) {
+      const products = await Product.find({
+        title: { $regex: escapeRegex(query), $options: "i" },
+      })
+        .select({ title: 1, price: 1, images: { $slice: 1 } })
+        .limit(SEARCH_RESULT_LIMIT)
+        .lean();
+      return NextResponse.json({ products }, { status: 200 });
+    }
+
+    // Admin list: full documents, but lean so Mongoose skips building objects.
+    const products = await Product.find({}).populate("collection").lean();
     return NextResponse.json(
       {
         message: "Products fetched successfully",
@@ -133,6 +152,7 @@ export async function POST(request) {
       });
     }
 
+    purgeHomepageCache();
     return NextResponse.json(
       {
         message: "Product added successfully",
@@ -199,6 +219,7 @@ export async function DELETE(request) {
     // Delete the product from database
     await Product.findByIdAndDelete(productId);
 
+    purgeHomepageCache();
     return NextResponse.json(
       {
         message: "Product deleted successfully",
