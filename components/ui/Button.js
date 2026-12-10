@@ -13,8 +13,8 @@ const variants = {
 };
 
 const sizes = {
-  md: "button-md px-8 py-3",
-  sm: "button-sm px-3 py-2",
+  md: "button-md px-6 py-2",
+  sm: "button-sm px-2 py-1",
 };
 
 /**
