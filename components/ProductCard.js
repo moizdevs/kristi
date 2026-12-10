@@ -67,8 +67,8 @@ const ProductCard = ({ product }) => {
 
         {/* Visible by default; tucked away until hover on devices that can hover. */}
         <div className="absolute inset-x-3 bottom-3 transition-[opacity,transform] duration-500 ease-luxe can-hover:translate-y-2 can-hover:opacity-0 can-hover:group-focus-within:translate-y-0 can-hover:group-focus-within:opacity-100 can-hover:group-hover:translate-y-0 can-hover:group-hover:opacity-100">
-          <Button className="max-[500]:text-[20px] text-base" variant="light" size="sm" full onClick={handleAddToCart} aria-live="polite">
-            <HugeiconsIcon icon={added ? Tick02Icon : ShoppingCart02Icon} size={16} />
+          <Button className="max-[500]:text-[15px] text-base" variant="light" size="sm" full onClick={handleAddToCart} aria-live="polite">
+            <HugeiconsIcon icon={added ? Tick02Icon : ShoppingCart02Icon} size={15} />
             {added ? "Added to cart" : "Add to cart"}
           </Button>
         </div>
